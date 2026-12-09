@@ -31,11 +31,17 @@ val copySampleMedia = tasks.register<CopySampleMedia>("copySampleMedia") {
 
 android {
     namespace = "com.neuraldefend.example"
-    compileSdk = 37
+    // Compose BOM 2026.12 (Compose 1.13) requires compile SDK 37.1. targetSdk stays 36.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.neuraldefend.example"
-        minSdk = 23
+        // Material3 1.5, from Compose BOM 2026.12, refuses to merge below minSdk 24.
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = providers.gradleProperty("VERSION_NAME").get()

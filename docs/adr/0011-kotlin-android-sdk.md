@@ -73,15 +73,16 @@ The design follows the other SDKs where the platform allows:
   a backend.
 - Track the public ABI with the Kotlin Gradle plugin's built-in ABI validation
   (`neuraldefend/api/neuraldefend.api`) and enable `explicitApi()` and warnings as errors.
-- Compile with Kotlin 2.4 but set `languageVersion` and `apiVersion` to 2.2 and depend on
-  kotlin-stdlib 2.2.0, so Kotlin consumers need Kotlin 2.1 or newer. Language version 2.0
-  is deprecated in Kotlin 2.4, which fails a warnings-as-errors build. Java consumers are
+- Compile with Kotlin 2.5 but set `languageVersion` and `apiVersion` to 2.3 and depend on
+  kotlin-stdlib 2.3.0, so Kotlin consumers need Kotlin 2.2 or newer. Language version 2.2
+  is deprecated in Kotlin 2.5, which fails a warnings-as-errors build. Java consumers are
   unaffected.
 - Test the facade against the shared fixtures with a loopback HTTP server (not a mock
   library), so the real OkHttp 4.12 transport is exercised, on Java 8, 11, 17, 21, and 25.
   The Android helper runs under Robolectric. A Compose example app shares its screen tests
-  between Robolectric and API 23 and API 36 emulators, and its minified release build
-  checks that the SDK needs no R8 rules.
+  between Robolectric and API 24 and API 36 emulators. Material3 1.5 requires minSdk 24,
+  and Robolectric 4.18 no longer runs API 23. Its minified release build checks that the
+  SDK needs no R8 rules.
 - Release with tag `kotlin-vX.Y.Z` through `release-kotlin.yml`. A build job tests and
   verifies an unsigned bundle; the publish job, in the protected `maven-central`
   environment, signs it with the release GPG key, verifies it with
@@ -97,6 +98,7 @@ Kotlin services and Android apps share one tested implementation with no runtime
 dependency beyond OkHttp, coroutines, and serialization, and apps keep control of those
 versions. Generation now covers seven languages; spec or generator changes must regenerate
 all private cores and add equivalent Kotlin tests. Public API changes show up as diffs in
-the ABI dump and need `./gradlew updateKotlinAbi`. Android builds need compileSdk 37 and a
-Java 21 toolchain to build, but not to consume. Maven Central releases cannot be deleted or
-overwritten, so release mistakes require a new version.
+the ABI dump and need `./gradlew updateKotlinAbi`. Android builds need compileSdk 37 for
+the library and 37.1 for the Compose example, and a Java 21 toolchain to build, but not
+to consume. Maven Central releases cannot be deleted or overwritten, so release mistakes
+require a new version.
