@@ -51,11 +51,13 @@ android {
 
 kotlin {
     explicitApi()
-    coreLibrariesVersion = "2.2.0"
+    // Same floor as :neuraldefend. Kotlin 2.5 rejects language and API version 2.2
+    // under warnings-as-errors, so both are 2.3 and the stdlib matches.
+    coreLibrariesVersion = "2.3.0"
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_1_8)
-        apiVersion.set(KotlinVersion.KOTLIN_2_2)
-        languageVersion.set(KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(KotlinVersion.KOTLIN_2_3)
+        languageVersion.set(KotlinVersion.KOTLIN_2_3)
         allWarningsAsErrors.set(true)
     }
 }

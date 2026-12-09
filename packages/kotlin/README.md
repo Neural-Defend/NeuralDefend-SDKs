@@ -5,7 +5,7 @@
 **Detect deepfakes, AI-generated faces, and spoofed media from Kotlin, Java, and Android in a few lines of code.**
 
 [![Maven Central](https://img.shields.io/maven-central/v/com.neuraldefend/neuraldefend-kotlin?style=flat-square&logo=apachemaven&logoColor=white&label=Maven%20Central&color=C71A36)](https://central.sonatype.com/artifact/com.neuraldefend/neuraldefend-kotlin)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-API%2021%2B-34A853?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![JVM](https://img.shields.io/badge/JVM-Java%208%2B-007396?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22863A?style=flat-square)](LICENSE)
@@ -83,7 +83,7 @@ your use case.
 
 | Artifact | Use it for | Requirements |
 | --- | --- | --- |
-| `com.neuraldefend:neuraldefend-kotlin:1.0.0` | JVM servers, CLIs, desktop apps, and Android | Java 8 or newer; Kotlin 2.1 or newer when called from Kotlin |
+| `com.neuraldefend:neuraldefend-kotlin:1.0.0` | JVM servers, CLIs, desktop apps, and Android | Java 8 or newer; Kotlin 2.2 or newer when called from Kotlin |
 | `com.neuraldefend:neuraldefend-android:1.0.0` | Android apps that upload content `Uri`s | Android 5.0 (API 21) or newer; includes the JVM artifact |
 
 You also need a Neural Defend API key with access to the image and/or video endpoint, and

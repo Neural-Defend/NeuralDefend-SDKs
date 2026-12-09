@@ -73,9 +73,9 @@ The design follows the other SDKs where the platform allows:
   a backend.
 - Track the public ABI with the Kotlin Gradle plugin's built-in ABI validation
   (`neuraldefend/api/neuraldefend.api`) and enable `explicitApi()` and warnings as errors.
-- Compile with Kotlin 2.4 but set `languageVersion` and `apiVersion` to 2.2 and depend on
-  kotlin-stdlib 2.2.0, so Kotlin consumers need Kotlin 2.1 or newer. Language version 2.0
-  is deprecated in Kotlin 2.4, which fails a warnings-as-errors build. Java consumers are
+- Compile with Kotlin 2.5 but set `languageVersion` and `apiVersion` to 2.3 and depend on
+  kotlin-stdlib 2.3.0, so Kotlin consumers need Kotlin 2.2 or newer. Language version 2.2
+  is deprecated in Kotlin 2.5, which fails a warnings-as-errors build. Java consumers are
   unaffected.
 - Test the facade against the shared fixtures with a loopback HTTP server (not a mock
   library), so the real OkHttp 4.12 transport is exercised, on Java 8, 11, 17, 21, and 25.
