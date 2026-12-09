@@ -64,7 +64,7 @@ jobs:
         working-directory: packages/kotlin
         run: ci/verify-gradle-wrapper.sh
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Test Kotlin SDK
         working-directory: packages/kotlin
         run: ./gradlew --console=plain --no-build-cache check :example:assembleRelease
@@ -108,7 +108,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Build signed bundle
         working-directory: packages/kotlin
         env:

@@ -618,7 +618,7 @@ jobs:
         working-directory: packages/kotlin
         run: ci/verify-gradle-wrapper.sh
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Lint, test, and build every module
         working-directory: packages/kotlin
         run: |
@@ -649,9 +649,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # 24 is the example minSdk, because Material3 1.5 cannot be installed on an older image.
         # API 36 is the newest emulator image that boots reliably on hosted runners; the
         # API 37 google_apis image crash-loops SurfaceFlinger under every software renderer.
-        api: ["23", "36"]
+        api: ["24", "36"]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -674,7 +675,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Run instrumented tests
         working-directory: packages/kotlin
         env:
