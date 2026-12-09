@@ -348,16 +348,72 @@ jobs:
             | grep 'platform:iOS Simulator' | grep 'name:iPhone' | grep -v Placeholder \
             | head -n 1 | sed -E 's/.*id:([^,]+),.*/\1/' || true)"
           # macos-latest sometimes has iOS runtimes installed but no iPhone device created,
-          # so xcodebuild lists only the placeholder. Create one and keep running the tests.
+          # so xcodebuild lists only the placeholder. Create a device that runtime supports.
+          # The oldest iPhone model cannot be created on the newest runtime.
           if [[ -z "$destination" ]]; then
-            runtime="$(xcrun simctl list runtimes available \
-              | grep -E '^iOS ' | tail -n 1 \
-              | sed -E 's/.* - (com\.apple\.CoreSimulator\.SimRuntime\.[^ ]+).*/\1/' || true)"
-            devicetype="$(xcrun simctl list devicetypes \
-              | grep 'iPhone' | head -n 1 \
-              | sed -E 's/.*\((com\.apple\.CoreSimulator\.SimDeviceType\.[^)]+)\).*/\1/' || true)"
-            if [[ -n "$runtime" && -n "$devicetype" && "$runtime" == com.apple.CoreSimulator.SimRuntime.* && "$devicetype" == com.apple.CoreSimulator.SimDeviceType.* ]]; then
-              destination="$(xcrun simctl create "CI iPhone" "$devicetype" "$runtime" || true)"
+            pair="$(python3 - <<'PY' || true
+          import json
+          import subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"], text=True)
+          runtimes = []
+          for runtime in json.loads(raw).get("runtimes", []):
+              identifier = str(runtime.get("identifier", ""))
+              if not runtime.get("isAvailable"):
+                  continue
+              if not str(runtime.get("name", "")).startswith("iOS "):
+                  continue
+              if not identifier.startswith("com.apple.CoreSimulator.SimRuntime."):
+                  continue
+              runtimes.append(runtime)
+
+          def version_key(runtime):
+              parts = []
+              for piece in str(runtime.get("version") or "0").split("."):
+                  parts.append(int(piece) if piece.isdigit() else 0)
+              return parts
+
+          for runtime in sorted(runtimes, key=version_key, reverse=True):
+              phones = []
+              for device in runtime.get("supportedDeviceTypes") or []:
+                  identifier = str(device.get("identifier", ""))
+                  name = str(device.get("name", ""))
+                  if not identifier.startswith("com.apple.CoreSimulator.SimDeviceType."):
+                      continue
+                  if device.get("productFamily") == "iPhone" or "iPhone" in name:
+                      phones.append(device)
+              if not phones:
+                  continue
+              plain = [
+                  device
+                  for device in phones
+                  if not any(word in str(device.get("name", "")) for word in ("Pro", "Plus", "Air", "mini", "SE"))
+              ]
+              chosen = (plain or phones)[-1]
+              print(runtime["identifier"])
+              print(chosen["identifier"])
+              break
+          PY
+            )"
+            runtime="$(printf '%s\n' "$pair" | sed -n '1p')"
+            devicetype="$(printf '%s\n' "$pair" | sed -n '2p')"
+            if [[ "$runtime" == com.apple.CoreSimulator.SimRuntime.* && "$devicetype" == com.apple.CoreSimulator.SimDeviceType.* ]]; then
+              destination="$(xcrun simctl create "CI iPhone" "$devicetype" "$runtime" 2>/dev/null || true)"
+            fi
+            if [[ -z "$destination" ]]; then
+              runtime="$(xcrun simctl list runtimes available \
+                | grep -E '^iOS ' | tail -n 1 \
+                | sed -E 's/.* - (com\.apple\.CoreSimulator\.SimRuntime\.[^ ]+).*/\1/' || true)"
+              if [[ "$runtime" == com.apple.CoreSimulator.SimRuntime.* ]]; then
+                while IFS= read -r devicetype; do
+                  [[ "$devicetype" == com.apple.CoreSimulator.SimDeviceType.* ]] || continue
+                  destination="$(xcrun simctl create "CI iPhone" "$devicetype" "$runtime" 2>/dev/null || true)"
+                  [[ -n "$destination" ]] && break
+                done < <(xcrun simctl list devicetypes \
+                  | grep 'iPhone' \
+                  | sed -E 's/.*\((com\.apple\.CoreSimulator\.SimDeviceType\.[^)]+)\).*/\1/' \
+                  | tail -r || true)
+              fi
             fi
           fi
           if [[ -z "$destination" ]]; then
