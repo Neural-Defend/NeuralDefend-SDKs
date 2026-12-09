@@ -645,9 +645,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # 24 is the example minSdk, because Material3 1.5 cannot be installed on an older image.
         # API 36 is the newest emulator image that boots reliably on hosted runners; the
         # API 37 google_apis image crash-loops SurfaceFlinger under every software renderer.
-        api: ["23", "36"]
+        api: ["24", "36"]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

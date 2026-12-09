@@ -40,7 +40,8 @@ android {
 
     defaultConfig {
         applicationId = "com.neuraldefend.example"
-        minSdk = 23
+        // Material3 1.5, from Compose BOM 2026.12, refuses to merge below minSdk 24.
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = providers.gradleProperty("VERSION_NAME").get()

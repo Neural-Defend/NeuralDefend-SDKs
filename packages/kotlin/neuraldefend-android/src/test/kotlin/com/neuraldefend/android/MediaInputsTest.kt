@@ -96,8 +96,8 @@ class TestProvider : ContentProvider() {
 }
 
 @RunWith(RobolectricTestRunner::class)
-// Robolectric 4.17 runs API 23 and newer; API 21 and 22 are covered by lint NewApi checks.
-@Config(sdk = [23, 36])
+// Robolectric 4.18 runs API 24 and newer. API 21 through 23 stay covered by lint NewApi checks.
+@Config(sdk = [24, 36])
 class MediaInputsTest {
     @get:Rule
     val folder = TemporaryFolder()
