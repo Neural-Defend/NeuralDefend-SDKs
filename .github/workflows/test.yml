@@ -423,6 +423,10 @@ jobs:
             echo "::error::No iOS Simulator is available for this Xcode."
             exit 1
           fi
+          # A simulator created for this job is still shut down. Booting it from xcodebuild
+          # overlaps the tests, and their 30s request deadline fires before the first response.
+          xcrun simctl boot "$destination" >/dev/null 2>&1 || true
+          xcrun simctl bootstatus "$destination" -b
           echo "IOS_SIMULATOR_ID=$destination" >> "$GITHUB_ENV"
       - name: Test Swift SDK on the iOS Simulator
         if: matrix.simulator-tests
