@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,11 +27,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -129,13 +130,16 @@ fun DetectScreen(
                 "through their own backend so the API key never ships in an APK.",
             style = MaterialTheme.typography.bodySmall,
         )
-        OutlinedTextField(
-            value = state.apiKey,
-            onValueChange = onApiKeyChange,
+        // Compose 1.13 deprecates password fields built on VisualTransformation.
+        val apiKeyState = rememberTextFieldState(state.apiKey)
+        val apiKeyText = apiKeyState.text.toString()
+        LaunchedEffect(apiKeyText) {
+            if (apiKeyText != state.apiKey) onApiKeyChange(apiKeyText)
+        }
+        OutlinedSecureTextField(
+            state = apiKeyState,
             label = { Text("API key") },
-            singleLine = true,
             enabled = !state.busy,
-            visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth().testTag("apiKey"),
         )

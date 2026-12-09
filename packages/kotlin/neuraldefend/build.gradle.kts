@@ -22,13 +22,15 @@ java {
 
 kotlin {
     explicitApi()
-    // Kotlin 2.2 metadata and stdlib keep the SDK usable from apps that have not moved to
-    // the newest compiler (Kotlin 2.1 and later can read it).
-    coreLibrariesVersion = "2.2.0"
+    // Kotlin 2.5 deprecates language and API version 2.2, and that warning fails this
+    // warnings-as-errors build. 2.3 is the oldest version the compiler still accepts.
+    // On the JVM, language version 2.3 can be consumed by Kotlin 2.2 or newer. The
+    // stdlib version matches the API version.
+    coreLibrariesVersion = "2.3.0"
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_1_8)
-        apiVersion.set(KotlinVersion.KOTLIN_2_2)
-        languageVersion.set(KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(KotlinVersion.KOTLIN_2_3)
+        languageVersion.set(KotlinVersion.KOTLIN_2_3)
         freeCompilerArgs.add("-Xjdk-release=1.8")
         allWarningsAsErrors.set(true)
     }
