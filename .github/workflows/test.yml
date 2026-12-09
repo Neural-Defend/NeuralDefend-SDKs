@@ -347,9 +347,23 @@ jobs:
           destination="$(xcodebuild -showdestinations -scheme NeuralDefend 2>/dev/null \
             | grep 'platform:iOS Simulator' | grep 'name:iPhone' | grep -v Placeholder \
             | head -n 1 | sed -E 's/.*id:([^,]+),.*/\1/' || true)"
+          # macos-latest sometimes has iOS runtimes installed but no iPhone device created,
+          # so xcodebuild lists only the placeholder. Create one and keep running the tests.
+          if [[ -z "$destination" ]]; then
+            runtime="$(xcrun simctl list runtimes available \
+              | grep -E '^iOS ' | tail -n 1 \
+              | sed -E 's/.* - (com\.apple\.CoreSimulator\.SimRuntime\.[^ ]+).*/\1/' || true)"
+            devicetype="$(xcrun simctl list devicetypes \
+              | grep 'iPhone' | head -n 1 \
+              | sed -E 's/.*\((com\.apple\.CoreSimulator\.SimDeviceType\.[^)]+)\).*/\1/' || true)"
+            if [[ -n "$runtime" && -n "$devicetype" && "$runtime" == com.apple.CoreSimulator.SimRuntime.* && "$devicetype" == com.apple.CoreSimulator.SimDeviceType.* ]]; then
+              destination="$(xcrun simctl create "CI iPhone" "$devicetype" "$runtime" || true)"
+            fi
+          fi
           if [[ -z "$destination" ]]; then
             xcodebuild -showdestinations -scheme NeuralDefend || true
             xcrun simctl list runtimes || true
+            xcrun simctl list devicetypes || true
             echo "::error::No iOS Simulator is available for this Xcode."
             exit 1
           fi
@@ -544,7 +558,7 @@ jobs:
         working-directory: packages/kotlin
         run: ci/verify-gradle-wrapper.sh
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Lint, test, and build every module
         working-directory: packages/kotlin
         run: |
@@ -600,7 +614,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install Android SDK platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" > /dev/null'
       - name: Run instrumented tests
         working-directory: packages/kotlin
         env:

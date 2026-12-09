@@ -1221,8 +1221,9 @@ transaction ID.
 
 ## Development
 
-The build needs JDK 21 to run Gradle and an Android SDK with platform 37 for the Android
-modules. Set `ANDROID_HOME` or write `sdk.dir=...` to `local.properties`.
+The build needs JDK 21 to run Gradle and an Android SDK with platforms 37 and 37.1 for
+the Android modules. The example compiles against 37.1 because Compose BOM 2026.12
+requires it. Set `ANDROID_HOME` or write `sdk.dir=...` to `local.properties`.
 
 ```sh
 ./gradlew check                                  # JVM, Robolectric, lint, and ABI checks

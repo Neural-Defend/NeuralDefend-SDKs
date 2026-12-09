@@ -97,6 +97,7 @@ Kotlin services and Android apps share one tested implementation with no runtime
 dependency beyond OkHttp, coroutines, and serialization, and apps keep control of those
 versions. Generation now covers seven languages; spec or generator changes must regenerate
 all private cores and add equivalent Kotlin tests. Public API changes show up as diffs in
-the ABI dump and need `./gradlew updateKotlinAbi`. Android builds need compileSdk 37 and a
-Java 21 toolchain to build, but not to consume. Maven Central releases cannot be deleted or
-overwritten, so release mistakes require a new version.
+the ABI dump and need `./gradlew updateKotlinAbi`. Android builds need compileSdk 37 for
+the library and 37.1 for the Compose example, and a Java 21 toolchain to build, but not
+to consume. Maven Central releases cannot be deleted or overwritten, so release mistakes
+require a new version.
