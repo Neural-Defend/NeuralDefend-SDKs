@@ -2,7 +2,7 @@
 # Build tooling.
 kotlin = "2.5.0"
 agp = "9.5.3"
-dokka = "2.3.0"
+dokka = "2.3.1"
 
 # Published runtime dependencies. These are deliberate lower bounds so apps that already
 # use older compatible releases are not forced to upgrade; CI also tests the newest
